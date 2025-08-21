@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NUT&PLAI คบกันมาแล้วกี่เวลา</title>
+  <meta name="description" content="ตัวนับเวลาคบกันแบบเรียลไทม์ พร้อมลิงก์แชร์ได้ทันที" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#fdf2f8; /* pink-50 */
+      --bg2:#fff1f2; /* rose-50 */
+      --fg:#111827;  /* gray-900 */
+      --muted:#6b7280; /* gray-500 */
+      --accent:#ec4899; /* pink-500 */
+      --accent-2:#fb7185; /* rose-400 */
+      --card:#ffffffcc; /* glass */
+      --shadow: 0 10px 30px rgba(236,72,153,0.25);
+    }
+    *,*:before,*:after{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:'Noto Sans Thai', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--fg);
+      background: radial-gradient(1200px 600px at 20% 10%, var(--bg2), transparent 60%),
+                  radial-gradient(1200px 800px at 80% 20%, var(--bg1), transparent 60%),
+                  linear-gradient(120deg, #fff 0%, #ffe4e6 100%);
+      overflow-x:hidden;
+    }
+    .container{max-width:1000px; margin:0 auto; padding:24px;}
+    header{display:flex; align-items:center; justify-content:center; gap:.5rem; margin-top:10px}
+    .heart{width:32px; height:32px; filter:drop-shadow(0 2px 6px rgba(236,72,153,.45))}
+    .card{
+      margin:24px auto; padding:28px; border-radius:24px; backdrop-filter: blur(9px);
+      background:var(--card); box-shadow: var(--shadow);
+    }
+    h1{font-family:'Nunito', system-ui, sans-serif; font-weight:800; letter-spacing:.5px; margin:0; font-size:clamp(28px,4vw,44px)}
+    .subtitle{color:var(--muted); margin-top:6px; font-size:clamp(14px,2vw,16px)}
+    .names{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; font-weight:700}
+    .names .pill{padding:6px 12px; border-radius:999px; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.05)}
+    .names .sep{font-size:18px; color:var(--accent)}
+
+    .timer{
+      display:grid; grid-template-columns: repeat(6, minmax(80px, 1fr)); gap:14px; margin-top:26px;
+    }
+    @media (max-width: 720px){ .timer{grid-template-columns: repeat(2, 1fr);} }
+    .tile{position:relative; padding:16px 14px 14px; border-radius:20px; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.06)}
+    .label{position:absolute; top:-10px; left:12px; font-size:12px; color:#fff; background:linear-gradient(90deg, var(--accent), var(--accent-2)); padding:4px 10px; border-radius:999px; box-shadow:0 6px 14px rgba(236,72,153,.35)}
+    .value{font-family:'Nunito', system-ui, sans-serif; font-weight:800; font-variant-numeric: tabular-nums; font-size:clamp(28px,5vw,42px)}
+
+    .stats{display:grid; grid-template-columns: repeat(4, minmax(120px,1fr)); gap:14px; margin-top:18px}
+    @media (max-width: 900px){ .stats{grid-template-columns: repeat(2, 1fr);} }
+    .stat{padding:16px; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.05)}
+    .stat .k{font-weight:700; color:var(--muted); font-size:13px}
+    .stat .v{font-family:'Nunito', system-ui, sans-serif; font-weight:800; font-variant-numeric: tabular-nums; font-size:clamp(22px,4vw,30px)}
+
+    .footer{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:24px}
+    button, .linklike{cursor:pointer; border:0; border-radius:999px; padding:10px 14px; background:#111827; color:#fff; font-weight:700; box-shadow:0 10px 18px rgba(17,24,39,.18)}
+    button.secondary{background:linear-gradient(90deg, var(--accent), var(--accent-2));}
+    .muted{color:var(--muted)}
+
+    .note{margin-top:10px; text-align:center; font-size:13px; color:#6b7280}
+    .chip{display:inline-block; padding:4px 10px; border-radius:999px; background:#fff; border:1px solid #fbcfe8; margin:6px 6px 0 0}
+
+    /* Floating hearts */
+    .float-hearts{position:fixed; inset:0; pointer-events:none; overflow:hidden}
+    .float-hearts span{position:absolute; animation:rise 10s linear infinite; opacity:0.25}
+    @keyframes rise{ 0%{ transform: translateY(40px) scale(.8); opacity:.0 }
+                     10%{ opacity:.3 }
+                     100%{ transform: translateY(-120vh) scale(1.2); opacity:0 } }
+  </style>
+</head>
+<body>
+  <div class="float-hearts" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:var(--accent)"><path d="M12 21s-8-4.438-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.562-8 11-8 11z"/></svg>
+      <h1 id="title">Nut&Plai</h1>
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:var(--accent-2)"><path d="M12 21s-8-4.438-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.562-8 11-8 11z"/></svg>
+    </header>
+
+    <div class="subtitle" id="startText">เริ่มคบกันเมื่อ –</div>
+    <div class="names" id="names" hidden>
+      <span class="pill" id="nameA"></span>
+      <span class="sep">❤</span>
+      <span class="pill" id="nameB"></span>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <div class="timer" id="timer">
+        <div class="tile"><div class="label">ปี</div><div class="value" id="y">0</div></div>
+        <div class="tile"><div class="label">เดือน</div><div class="value" id="mo">0</div></div>
+        <div class="tile"><div class="label">วัน</div><div class="value" id="d">0</div></div>
+        <div class="tile"><div class="label">ชั่วโมง</div><div class="value" id="h">00</div></div>
+        <div class="tile"><div class="label">นาที</div><div class="value" id="mi">00</div></div>
+        <div class="tile"><div class="label">วินาที</div><div class="value" id="s">00</div></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">รวมวัน</div><div class="v" id="totalDays">—</div></div>
+        <div class="stat"><div class="k">รวมชั่วโมง</div><div class="v" id="totalHours">—</div></div>
+        <div class="stat"><div class="k">รวม นาที</div><div class="v" id="totalMinutes">—</div></div>
+        <div class="stat"><div class="k">รวม วินาที</div><div class="v" id="totalSeconds">—</div></div>
+      </div>
+
+      <div class="footer">
+        <button class="secondary" id="shareBtn">แชร์ / คัดลอกลิงก์</button>
+        <button id="annivBtn">ดูครบรอบถัดไป</button>
+      </div>
+      <div class="note" id="annivNote"></div>
+    </section>
+
+    <p class="note">
+      
+      <span class="chip">เคล็ดลับ: เพิ่มพารามิเตอร์ <code>?start=YYYY-MM-DDTHH:mm:ss%2B07:00</code> เพื่อกำหนดวันเริ่ม,</span>
+      <span class="chip"><code>&a=Nutbito</code> และ <code>&Plai=อีกคน</code> เพื่อโชว์ชื่อคู่น่ารัก 💞</span>
+    </p>
+  </div>
+
+  <script>
+    // ===== Utilities =====
+    const $ = (id)=>document.getElementById(id);
+    const fmtTH = new Intl.DateTimeFormat('th-TH', { dateStyle:'full', timeStyle:'short', timeZone:'Asia/Bangkok' });
+    const nf0 = new Intl.NumberFormat('th-TH');
+
+    function two(n){ return String(n).padStart(2,'0'); }
+
+    function parseStartFromQuery(defaultISO){
+      const q = new URLSearchParams(location.search);
+      const startParam = q.get('start');
+      const startBE = q.get('start_be'); // รูปแบบ: 2568-05-25 22:00
+      let iso = defaultISO;
+      if(startParam){ iso = startParam; }
+      else if(startBE){
+        // แปลง พ.ศ. -> ค.ศ.
+        const m = startBE.trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})\s+(\d{1,2}):(\d{2})$/);
+        if(m){
+          let y = parseInt(m[1],10), mo = parseInt(m[2],10)-1, d = parseInt(m[3],10);
+          const hh = parseInt(m[4],10), mm = parseInt(m[5],10);
+          if(y >= 2400) y -= 543; // แปลง พ.ศ.
+          // กำหนดเป็นเวลาไทย +07:00
+          const dt = new Date(Date.UTC(y, mo, d, hh-7, mm, 0)); // UTC ชดเชย offset ไทย
+          iso = dt.toISOString().replace('Z','+00:00');
+          // เปลี่ยน +00:00 กลับเป็น +07:00 เพื่อความชัดเจนเมื่อแชร์ (ไม่บังคับ)
+          const isoLocal = `${y.toString().padStart(4,'0')}-${two(mo+1)}-${two(d)}T${two(hh)}:${two(mm)}:00+07:00`;
+          iso = isoLocal;
+        }
+      }
+      return iso;
+    }
+
+    function addYMD(date, y, m, d){
+      const t = new Date(date);
+      const yy = t.getFullYear()+y;
+      const mm = t.getMonth()+m;
+      const dd = t.getDate()+d;
+      const out = new Date(t);
+      out.setFullYear(yy);
+      out.setMonth(mm);
+      out.setDate(dd);
+      return out;
+    }
+
+    function diffYMDHMS(start, end){
+      // คำนวณส่วน ปี/เดือน/วัน อย่างเป็นปฏิทิน จากนั้นแตกชั่วโมงนาทีวินาทีจากส่วนที่เหลือ
+      let y = end.getFullYear() - start.getFullYear();
+      let mo = end.getMonth() - start.getMonth();
+      let d = end.getDate() - start.getDate();
+      if(d < 0){
+        // จำนวนวันของเดือนก่อนหน้าในฝั่ง end
+        const prevEnd = new Date(end.getFullYear(), end.getMonth(), 0);
+        d += prevEnd.getDate();
+        mo -= 1;
+      }
+      if(mo < 0){ mo += 12; y -= 1; }
+      const anchor = addYMD(start, y, mo, d);
+      let ms = end - anchor;
+      if(ms < 0){ ms = 0; }
+      const h = Math.floor(ms/3_600_000); ms %= 3_600_000;
+      const mi = Math.floor(ms/60_000); ms %= 60_000;
+      const s = Math.floor(ms/1_000);
+      return { y, mo, d, h, mi, s };
+    }
+
+    function totalBreakdown(start, now){
+      const ms = Math.max(0, now - start);
+      const days = Math.floor(ms/86_400_000);
+      const hours = Math.floor(ms/3_600_000);
+      const minutes = Math.floor(ms/60_000);
+      const seconds = Math.floor(ms/1_000);
+      return {days, hours, minutes, seconds};
+    }
+
+    function nextMilestone(start, now){
+      // เลือกเหตุการณ์ถัดไปที่ใกล้ที่สุด ระหว่าง ครบเดือน และ ครบปี
+      const d = diffYMDHMS(start, now);
+      const monthsElapsed = d.y * 12 + d.mo;
+      const nextMonth = addYMD(start, 0, monthsElapsed + 1, 0);
+      const nextYear  = addYMD(start, d.y + 1, 0, 0);
+      const target = (nextMonth < nextYear) ? nextMonth : nextYear;
+      const remainMs = target - now;
+      const remain = diffYMDHMS(now, target);
+      const label = (target === nextYear) ? `ครบรอบปีที่ ${d.y+1}` : `ครบรอบเดือนที่ ${monthsElapsed+1}`;
+      return { target, remain, label };
+    }
+
+    // ===== Initialization =====
+    const DEFAULT_START_ISO = '2025-05-25T22:00:00+07:00'; // 25 พ.ค. 2568 22:00 เวลาไทย
+    const startISO = parseStartFromQuery(DEFAULT_START_ISO);
+    const start = new Date(startISO);
+
+    const q = new URLSearchParams(location.search);
+    const a = q.get('a');
+    const b = q.get('b');
+    const customTitle = q.get('title');
+
+    if(customTitle){ $('title').textContent = customTitle; document.title = customTitle; }
+    if(a || b){
+      $('names').hidden = false;
+      if(a) $('nameA').textContent = a; else $('nameA').textContent = 'เรา';
+      if(b) $('nameB').textContent = b; else $('nameB').textContent = 'เธอ';
+    }
+
+    // แสดงข้อความวันเริ่มแบบไทย (พ.ศ.)
+    $('startText').textContent = 'เริ่มคบกันเมื่อ ' + fmtTH.format(start);
+
+    // ใส่หัวใจลอย ๆ แบบนุ่ม ๆ
+    (function spawnHearts(){
+      const root = document.querySelector('.float-hearts');
+      const colors = ['#fb7185', '#f472b6', '#60a5fa', '#a78bfa'];
+      for(let i=0;i<18;i++){
+        const s = document.createElement('span');
+        s.textContent = '❤';
+        s.style.left = Math.random()*100 + 'vw';
+        s.style.bottom = (-10 + Math.random()*20) + 'vh';
+        s.style.fontSize = (14 + Math.random()*28) + 'px';
+        s.style.color = colors[i % colors.length];
+        s.style.animationDelay = (Math.random()*8) + 's';
+        root.appendChild(s);
+      }
+    })();
+
+    function render(){
+      const now = new Date();
+      const parts = diffYMDHMS(start, now);
+      $('y').textContent = parts.y;
+      $('mo').textContent = parts.mo;
+      $('d').textContent = parts.d;
+      $('h').textContent = two(parts.h);
+      $('mi').textContent = two(parts.mi);
+      $('s').textContent = two(parts.s);
+
+      const totals = totalBreakdown(start, now);
+      $('totalDays').textContent    = nf0.format(totals.days);
+      $('totalHours').textContent   = nf0.format(totals.hours);
+      $('totalMinutes').textContent = nf0.format(totals.minutes);
+      $('totalSeconds').textContent = nf0.format(totals.seconds);
+    }
+
+    render();
+    setInterval(render, 1000);
+
+    // ปุ่มแชร์/คัดลอกลิงก์
+    $('shareBtn').addEventListener('click', async () => {
+      const url = new URL(location.href);
+      url.searchParams.set('start', startISO);
+      if(a) url.searchParams.set('a', a);
+      if(b) url.searchParams.set('b', b);
+      if(customTitle) url.searchParams.set('title', customTitle);
+      const link = url.toString();
+      try{
+        if(navigator.share){
+          await navigator.share({title: document.title, url: link});
+        }else if(navigator.clipboard){
+          await navigator.clipboard.writeText(link);
+          alert('คัดลอกลิงก์แล้ว!');
+        }else{
+          prompt('คัดลอกลิงก์นี้', link);
+        }
+      }catch(e){ console.log(e); }
+    });
+
+    // ปุ่มดูครบรอบถัดไป
+    $('annivBtn').addEventListener('click', ()=>{
+      const now = new Date();
+      const n = nextMilestone(start, now);
+      const remainText = `${n.remain.d} วัน ${two(n.remain.h)}:${two(n.remain.mi)}:${two(n.remain.s)}`;
+      $('annivNote').textContent = `${n.label} ในอีก ${remainText} — (${fmtTH.format(n.target)})`;
+    });
+  </script>
+</body>
+</html>
